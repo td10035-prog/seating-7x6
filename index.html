@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班級座位表與出缺席點名系統 (7×6 教師視角)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .seat-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .seat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px -2px rgba(15, 23, 42, 0.08);
+        }
+        .seat-card.dragging {
+            opacity: 0.45;
+            transform: scale(0.96);
+        }
+        .seat-card.drag-over {
+            border-color: #4f46e5 !important;
+            background-color: #eef2ff !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .seating-scroll-wrapper {
+                overflow: visible !important;
+            }
+            .seating-grid-min {
+                min-width: 100% !important;
+                width: 100% !important;
+                gap: 5px !important;
+            }
+            #seatingGrid {
+                gap: 5px !important;
+            }
+            #seatingGrid > div {
+                gap: 5px !important;
+            }
+            .seat-card {
+                min-height: 74px !important;
+                padding: 5px 4px !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+                overflow: visible !important;
+            }
+            .seat-student-name {
+                white-space: normal !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+                word-break: break-word !important;
+                overflow-wrap: anywhere !important;
+                font-size: 12px !important;
+                line-height: 1.2 !important;
+            }
+            .seat-badge-row {
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                gap: 2px !important;
+            }
+            .seat-badge-row span {
+                font-size: 9px !important;
+                padding: 1px 4px !important;
+            }
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.my-auto{margin-top:auto;margin-bottom:auto}.-mb-px{margin-bottom:-1px}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-3{margin-left:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-6{height:1.5rem}.max-h-\[88vh\]{max-height:88vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.min-h-screen{min-height:100vh}.min-h-\[92px\]{min-height:92px}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-full{width:100%}.min-w-0{min-width:0px}.min-w-\[220px\]{min-width:220px}.min-w-\[720px\]{min-width:720px}.max-w-2xl{max-width:42rem}.max-w-5xl{max-width:64rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-1{gap:0.25rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.break-all{word-break:break-all}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-t-xl{border-top-left-radius:0.75rem;border-top-right-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-x{border-left-width:1px;border-right-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-rose-100{--tw-border-opacity:1;border-color:rgb(255 228 230 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-sky-600{--tw-border-opacity:1;border-color:rgb(2 132 199 / var(--tw-border-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/70{background-color:rgb(236 253 245 / 0.7)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/70{background-color:rgb(238 242 255 / 0.7)}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-50\/60{background-color:rgb(255 241 242 / 0.6)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-2\.5{padding:0.625rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-0\.5{padding-top:0.125rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-widest{letter-spacing:0.1em}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-75{opacity:0.75}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-indigo-400\/60{--tw-ring-color:rgb(129 140 248 / 0.6)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.file\:mr-3::file-selector-button{margin-right:0.75rem}.file\:rounded-xl::file-selector-button{border-radius:0.75rem}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-emerald-600::file-selector-button{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.file\:px-3\.5::file-selector-button{padding-left:0.875rem;padding-right:0.875rem}.file\:py-2::file-selector-button{padding-top:0.5rem;padding-bottom:0.5rem}.file\:text-xs::file-selector-button{font-size:0.75rem;line-height:1rem}.file\:font-semibold::file-selector-button{font-weight:600}.file\:text-white::file-selector-button{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:file\:bg-emerald-700::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">班級座位表與出缺席系統 <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">7×6 獨立版</span></h1>
+                        <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span id="cloudStatusText">7×6 Google 試算表已同步</span>
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">教師視角 7 行 × 6 列 (42 座位) ｜ 右手邊第 1 行第 1 列起點 ｜ 獨立資料庫互不干擾</p>
+                </div>
+            </div>
+
+            
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnToggleFullscreen" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold hover:bg-sky-100 border transition bg-sky-50 text-sky-700 border-sky-200" title="切換全螢幕檢視座位表">
+                    <svg id="iconFullscreenEnter" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                    </svg>
+                    <svg id="iconFullscreenExit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"></path>
+                    </svg>
+                    <span id="btnFullscreenText">全螢幕</span>
+                </button>
+                <button type="button" id="btnOpenStats" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    出缺席統計
+                </button>
+                <button type="button" id="btnPrintPortrait" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 shadow-xs transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    列印座位表 (直印)
+                </button>
+                <button type="button" id="btnExportStandaloneHtml" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition" title="下載獨立網頁檔，可傳至別台電腦直接雙擊執行">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    匯出網頁
+                </button>
+                <button type="button" id="btnOpenBackupModal" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition" title="匯出或匯入班級資料與出缺席備份">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                    </svg>
+                    匯出入資料
+                </button>
+                <button type="button" id="btnOpenBackend" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition" title="後端 7×6 獨立 Google 試算表與 API 設定">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    後端設定
+                </button>
+            </div>
+        </div>
+    </header>
+
+    
+    <main class="flex-1 w-full mx-auto px-4 sm:px-6 py-5 space-y-5 max-w-7xl">
+
+        
+        <section class="no-print bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">班級選擇與管理</label>
+                    <div class="flex items-center gap-1.5">
+                        <select id="classSelect" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"><option value="605健康" selected="">605健康</option><option value="預設班級">預設班級</option></select>
+                        <button type="button" id="btnOpenAddClass" class="px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 whitespace-nowrap transition" title="增加新班級">
+                            + 新增
+                        </button>
+                        <button type="button" id="btnOpenDeleteClass" class="px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 whitespace-nowrap transition" title="刪除目前選取的班級資料">
+                            🗑️ 刪除
+                        </button>
+                    </div>
+                </div>
+
+                
+                <div>
+                    <label for="classDateInput" class="block text-xs font-semibold text-slate-500 mb-1.5">上課日期</label>
+                    <input type="date" id="classDateInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+
+                
+                <div>
+                    <label for="periodSelect" class="block text-xs font-semibold text-slate-500 mb-1.5">上課節次</label>
+                    <select id="periodSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="早自習">早自習</option>
+                        <option value="第 1 節" selected="">第 1 節</option>
+                        <option value="第 2 節">第 2 節</option>
+                        <option value="第 3 節">第 3 節</option>
+                        <option value="第 4 節">第 4 節</option>
+                        <option value="第 5 節">第 5 節</option>
+                        <option value="第 6 節">第 6 節</option>
+                        <option value="第 7 節">第 7 節</option>
+                        <option value="第 8 節">第 8 節</option>
+                        <option value="班週會">班週會</option>
+                    </select>
+                </div>
+
+                
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1.5">名單、幹部與座位管理</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" id="btnOpenRoster" class="px-2 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+                            👥 名單
+                        </button>
+                        <button type="button" id="btnOpenRoleModal" class="px-2 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition">
+                            👑 幹部
+                        </button>
+                        <button type="button" id="btnToggleSwapMode" class="px-2 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+                            ⇄ 換位
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                    <span class="px-3 py-1.5 rounded-xl bg-slate-100 font-semibold text-slate-700">應到：<span id="statTotal">31</span></span>
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-50 font-semibold text-emerald-700 border border-emerald-200">出席：<span id="statPresent">31</span></span>
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-50 font-semibold text-amber-700 border border-amber-200">遲到：<span id="statLate">0</span></span>
+                    <span class="px-3 py-1.5 rounded-xl bg-sky-50 font-semibold text-sky-700 border border-sky-200">請假：<span id="statLeave">0</span></span>
+                    <span class="px-3 py-1.5 rounded-xl bg-rose-50 font-semibold text-rose-700 border border-rose-200">缺席：<span id="statAbsent">0</span></span>
+                    <span class="px-3 py-1.5 rounded-xl bg-rose-600 font-bold text-white shadow-xs">計入缺席總計：<span id="statEffectiveAbsent">0</span></span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnResetAttendance" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition" title="僅重置目前座位表點名狀態為出席，不影響後端已儲存紀錄">
+                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        重置座位表出缺席
+                    </button>
+                    <button type="button" id="btnSubmitAttendance" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        傳送出缺席紀錄至後端
+                    </button>
+                </div>
+            </div>
+
+            
+            <div id="swapModeBanner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs sm:text-sm text-amber-800 flex items-center justify-between">
+                <span><strong>⇄ 點選換位模式已開啟：</strong>請依序點擊兩個座位方格互換位置（移動後會完整保留學生出缺席與幹部徽章，亦可直接用滑鼠或觸控拖曳卡片換位）。</span>
+                <button type="button" id="btnExitSwapMode" class="font-bold underline ml-3 shrink-0">結束換位</button>
+            </div>
+        </section>
+
+        
+        <section class="print-container bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs">
+            
+            
+            <div class="print-only hidden mb-4 pb-3 border-b-2 border-slate-800">
+                <div class="flex items-end justify-between">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900" id="printTitle">605健康 班級座位表 (7×6)</h2>
+                        <p class="text-xs text-slate-600 mt-1" id="printSubtitle">上課日期：2026-11-27 ｜ 節次：第 1 節</p>
+                    </div>
+                    <div class="text-right text-xs text-slate-600" id="printSummaryText">應到：31 ｜ 出席：31 ｜ 遲到：0 ｜ 請假：0 ｜ 缺席(含請假)：0</div>
+                </div>
+            </div>
+
+            
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                    <span>教室後方（第 6 列）｜ 點擊座位切換：<strong>出席 → 遲到 → 請假 → 缺席</strong> ｜ 可直接拖曳方格換位</span>
+                </div>
+                <div class="font-semibold text-indigo-600">
+                    ↙ 教師視角起點：右手邊第 1 行第 1 列 (1-1)
+                </div>
+            </div>
+
+            
+            <div class="seating-scroll-wrapper overflow-x-auto pb-2">
+                <div class="seating-grid-min min-w-[720px] space-y-2.5">
+                    
+                    
+                    <div class="grid grid-cols-7 gap-2 text-center">
+                        <div class="py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">第 7 行</div>
+                        <div class="py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">第 6 行</div>
+                        <div class="py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">第 5 行</div>
+                        <div class="py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">第 4 行</div>
+                        <div class="py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">第 3 行</div>
+                        <div class="py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">第 2 行</div>
+                        <div class="py-1 rounded-lg bg-indigo-50 text-xs font-bold text-indigo-700 border border-indigo-200">第 1 行 (右起點)</div>
+                    </div>
+
+                    
+                    <div id="seatingGrid" class="space-y-2"></div>
+
+                    
+                    <div class="pt-4">
+                        <div class="max-w-md mx-auto rounded-2xl bg-slate-800 text-white py-3 px-6 text-center shadow-sm border-2 border-slate-700">
+                            <div class="text-sm sm:text-base font-bold tracking-widest">講　　桌（教師位置）</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">面向學生 ｜ 右手邊為「第 1 行第 1 列 (1-1)」起點（7 行 × 6 列）</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    
+    <div id="addClassModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">增加新班級 (7×6 座位表)</h3>
+                <button type="button" data-close-modal="addClassModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label for="newClassNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">班級名稱</label>
+                    <input type="text" id="newClassNameInput" placeholder="例如：高一孝、資二甲" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label for="newClassCountInput" class="block text-sm font-semibold text-slate-700 mb-1.5">預設產生人數（最多 42 人）</label>
+                    <input type="number" id="newClassCountInput" min="0" max="42" value="36" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <p class="text-xs text-slate-500 mt-1">建立後可隨時透過「名單」批次貼上學生姓名與幹部。</p>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" data-close-modal="addClassModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition">取消</button>
+                <button type="button" id="btnConfirmAddClass" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition">建立班級</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="deleteClassModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-rose-100 bg-rose-50/60 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-rose-900">刪除班級資料</h3>
+                <button type="button" data-close-modal="deleteClassModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-sm text-slate-700 leading-relaxed">
+                    確定要刪除班級 <strong id="deleteTargetClassName" class="text-rose-700 text-base"></strong> 的座位表與名單資料嗎？
+                </p>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer text-xs text-rose-900">
+                    <input type="checkbox" id="chkAlsoDeleteClassRecords" checked="" class="mt-0.5 rounded text-rose-600 w-4 h-4">
+                    <span>
+                        <strong>一併刪除該班所有出缺席歷史紀錄</strong><br>
+                        <span class="text-rose-700">（勾選後將同步刪除後端試算表中該班的座位設定與出缺席紀錄工作表；取消勾選則僅刪除座位名單，保留歷史出缺席紀錄）</span>
+                    </span>
+                </label>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" data-close-modal="deleteClassModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition">取消</button>
+                <button type="button" id="btnConfirmDeleteClass" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition">確認刪除班級</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="rosterModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">編輯班級學生名單 (最多 42 人)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">每行一位學生，支援「座號 姓名 幹部(選填)」或直接貼上姓名清單</p>
+                </div>
+                <button type="button" data-close-modal="rosterModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-6 space-y-3 overflow-y-auto">
+                <div class="text-xs bg-indigo-50 text-indigo-800 px-3.5 py-2.5 rounded-xl border border-indigo-100 leading-relaxed">
+                    <strong>格式範例：</strong><br>
+                    <code>1 王小明 班長</code><br>
+                    <code>2 李小華 副班長</code><br>
+                    <code>3 張大衛</code>（若未填座號，系統將自動依序編號 1~42 號並由第 1 行第 1 列開始排座）
+                </div>
+                <textarea id="rosterTextarea" rows="12" class="w-full p-3.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="1 王小明 班長
+2 李小華
+3 張大衛"></textarea>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" data-close-modal="rosterModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition">取消</button>
+                <button type="button" id="btnSaveRoster" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition">套用並排入座位</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="statsModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">出缺席統計與單節查詢報表 (7×6 獨立資料庫)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">請假均自動計入「總缺席」累計 ｜ 調動座位不影響學生歷史點名紀錄</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="statsClassFilter" class="text-xs font-semibold text-slate-600">查詢班級：</label>
+                    <select id="statsClassFilter" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    <button type="button" id="btnExportStatsCsv" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                        匯出 CSV 報表
+                    </button>
+                    <button type="button" data-close-modal="statsModal" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg">✕</button>
+                </div>
+            </div>
+
+            <div class="px-6 pt-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button type="button" id="tabCumulativeStats" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 border-t border-x border-slate-200 -mb-px">
+                        📊 各班累計總表
+                    </button>
+                    <button type="button" id="tabSessionStats" class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+                        🗓️ 每節課出缺席查詢
+                    </button>
+                </div>
+                <div id="statsOverviewText" class="text-xs font-semibold text-slate-600 pb-2"></div>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+                <div id="cumulativeStatsPanel" class="space-y-5">
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="py-2.5 px-3 font-bold">座號</th>
+                                    <th class="py-2.5 px-3 font-bold">姓名</th>
+                                    <th class="py-2.5 px-3 font-bold text-center">點名節數</th>
+                                    <th class="py-2.5 px-3 font-bold text-center text-emerald-700">出席</th>
+                                    <th class="py-2.5 px-3 font-bold text-center text-amber-700">遲到</th>
+                                    <th class="py-2.5 px-3 font-bold text-center text-sky-700">請假</th>
+                                    <th class="py-2.5 px-3 font-bold text-center text-rose-700">缺席</th>
+                                    <th class="py-2.5 px-3 font-bold text-center bg-rose-50 text-rose-800">總缺席(含請假)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cumulativeStatsBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800 mb-2">該班歷次傳送紀錄（點擊可查看單節明細或刪除）</h4>
+                        <div id="submissionHistoryList" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div id="sessionStatsPanel" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label for="sessionRecordSelect" class="text-xs sm:text-sm font-bold text-slate-700">選擇日期與節次：</label>
+                        <select id="sessionRecordSelect" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                        <div id="sessionDetailSummary" class="text-xs font-semibold text-slate-600"></div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                    <th class="py-2.5 px-3 font-bold">座號</th>
+                                    <th class="py-2.5 px-3 font-bold">姓名</th>
+                                    <th class="py-2.5 px-3 font-bold">幹部</th>
+                                    <th class="py-2.5 px-3 font-bold">當時座位</th>
+                                    <th class="py-2.5 px-3 font-bold text-center">出席狀態</th>
+                                    <th class="py-2.5 px-3 font-bold text-center">是否計入缺席</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionDetailBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="backendModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">後端 7×6 獨立試算表連線設定</h3>
+                <button type="button" data-close-modal="backendModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="connectedSheetBox" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                    <div class="font-bold">📊 目前連線之 7×6 獨立 Google 試算表：</div>
+                    <div id="connectedSheetInfo" class="break-all text-emerald-700">尚未連線至 7×6 獨立試算表（目前為獨立本機快取模式，未連結原 8×5 資料庫）</div>
+                </div>
+
+                <div class="text-xs bg-slate-50 text-slate-600 p-3.5 rounded-xl border border-slate-200 leading-relaxed">
+                    <strong>獨立資料庫說明：</strong><br>
+                    • 本系統已與原 8×5 資料庫完全隔離，<strong>不會連結或覆蓋原資料庫</strong>。<br>
+                    • 請建立一個<strong>全新的 Google Apps Script 專案</strong>，貼上附帶的 <code>Code_7x6.gs</code> 並部署為「網頁應用程式」（誰可以存取：所有人），再將取得的全新 <code>/exec</code> 網址貼入下方即可自動建立專屬的 7×6 試算表。
+                </div>
+
+                <div>
+                    <label for="backendUrlInput" class="block text-sm font-semibold text-slate-700 mb-1.5">全新 7×6 Google Apps Script 部署網址 (/exec)</label>
+                    <input type="url" id="backendUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <p id="backendDiagnosticMsg" class="text-xs mt-1.5 text-slate-500"></p>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" data-close-modal="backendModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition">取消</button>
+                <button type="button" id="btnSaveBackendSettings" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition">儲存並測試連線</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="roleModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">指派與更換班長 / 幹部徽章</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">點選「設為班長」可立即將皇冠徽章轉移給該學生（原班長會自動卸任）</p>
+                </div>
+                <button type="button" data-close-modal="roleModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-3">
+                <div id="roleStudentList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+            <div class="px-6 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+                <button type="button" data-close-modal="roleModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">完成並關閉</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="backupModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">匯出與匯入班級 / 系統資料 (7×6 版)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">支援單一班級或全系統備份，匯入時絕不覆蓋後端既有出缺席紀錄</p>
+                </div>
+                <button type="button" data-close-modal="backupModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+                    <div class="text-sm font-bold text-indigo-950">🏫 匯出單一班級資料 (.json)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                        <div>
+                            <label for="exportSingleClassSelect" class="block text-xs font-semibold text-slate-700 mb-1">選擇要匯出的班級</label>
+                            <select id="exportSingleClassSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 outline-none"></select>
+                        </div>
+                        <div class="pt-4">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="chkIncludeClassRecords" checked="" class="rounded text-indigo-600 w-4 h-4">
+                                一併包含該班出缺席紀錄
+                            </label>
+                        </div>
+                    </div>
+                    <button type="button" id="btnExportSingleClassJson" class="w-full py-2 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition">
+                        下載該班級資料檔 (.json)
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold text-slate-800">📦 匯出全部班級與總備份 (.json)</span>
+                        <span id="backupSummaryBadge" class="text-xs font-semibold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-slate-200">0 班 / 0 筆紀錄</span>
+                    </div>
+                    <button type="button" id="btnExportJsonData" class="w-full py-2 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 transition">
+                        下載全系統完整備份 (.json)
+                    </button>
+                </div>
+
+                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-bold text-emerald-950">📥 匯入班級資料 / 備份檔 (.json)</span>
+                        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">🔒 保護後端紀錄不覆蓋</span>
+                    </div>
+                    <p class="text-xs text-emerald-900 leading-relaxed">
+                        系統將匯入檔案中的班級名單與座位配置（自動適配 7×6 座位表）；若檔案內含出缺席紀錄，<strong>後端試算表已存在的節次將完整保留、絕不覆蓋</strong>，僅自動補入尚未收錄的紀錄。
+                    </p>
+                    <div>
+                        <input type="file" id="importJsonFileInput" accept=".json,application/json" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                    </div>
+                    <button type="button" id="btnConfirmImportJson" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition">
+                        確認匯入班級資料並同步後端
+                    </button>
+                </div>
+            </div>
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" data-close-modal="backupModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200 transition">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        
+        const GRID_COLS = 7; 
+        const GRID_ROWS = 6; 
+        const TOTAL_SEATS = GRID_COLS * GRID_ROWS; 
+
+        
+        const isGasEnv = typeof window.google !== 'undefined' && window.google.script && window.google.script.run;
+        const STORAGE_KEY_CLASSES = 'seating_app_7x6_classes_v1';
+        const STORAGE_KEY_SUBMISSIONS = 'seating_app_7x6_submissions_v1';
+        const STORAGE_KEY_BACKEND_URL = 'seating_app_7x6_backend_url_v1';
+
+        const STATUS_ORDER = ['present', 'late', 'leave', 'absent'];
+        const STATUS_META = {
+            present: {
+                label: '出席',
+                cardClass: 'bg-white border-slate-200 text-slate-800',
+                badgeClass: 'bg-emerald-100 text-emerald-800',
+                isEffectiveAbsent: false
+            },
+            late: {
+                label: '遲到',
+                cardClass: 'bg-amber-50 border-amber-300 text-amber-950',
+                badgeClass: 'bg-amber-200 text-amber-900',
+                isEffectiveAbsent: false
+            },
+            leave: {
+                label: '請假',
+                cardClass: 'bg-sky-50 border-sky-300 text-sky-950',
+                badgeClass: 'bg-sky-200 text-sky-900',
+                isEffectiveAbsent: true
+            },
+            absent: {
+                label: '缺席',
+                cardClass: 'bg-rose-50 border-rose-300 text-rose-950',
+                badgeClass: 'bg-rose-200 text-rose-900',
+                isEffectiveAbsent: true
+            }
+        };
+
+        const SAMPLE_NAMES = [
+            '王小明', '李小華', '張大衛', '陳美玲', '林志豪',
+            '黃雅婷', '吳宗憲', '劉佳穎', '蔡依林', '周杰倫',
+            '許瑋甯', '彭于晏', '桂綸鎂', '張鈞甯', '林依晨',
+            '陳柏霖', '楊丞琳', '王力宏', '孫燕姿', '五月天',
+            '蕭敬騰', '田馥甄', '林俊傑', '徐佳瑩', '盧廣仲',
+            '韋禮安', '周興哲', '鄧紫棋', '李榮浩', '告五人',
+            '茄子蛋', '草東街', '落日飛車', '持修', '9m88',
+            '魏如萱', '艾怡良', '陳綺貞', '張懸', '安溥',
+            '吳青峰', '蘇打綠'
+        ];
+
+        
+        let appState = {
+            currentClass: '高一忠',
+            classes: {},
+            backendApiUrl: localStorage.getItem(STORAGE_KEY_BACKEND_URL) || "https://script.google.com/macros/s/AKfycby0HsA_E9xPhOe7m4iy4Ek4Kxqf9elObyOB9y1Mi9K1HIdrE11coqamiKpQ3OgdC8DaYg/exec",
+            connectedSpreadsheetUrl: '',
+            connectedSpreadsheetName: '',
+            swapMode: false,
+            swapFirstIndex: null,
+            dragSourceIndex: null
+        };
+        let submissionsCache = [];
+        let currentStatsTab = 'cumulative';
+
+        
+        function normalizeSeatsArray(rawSeats) {
+            const seats = Array(TOTAL_SEATS).fill(null);
+            if (!Array.isArray(rawSeats)) return seats;
+            for (let i = 0; i < Math.min(rawSeats.length, TOTAL_SEATS); i++) {
+                if (rawSeats[i] && rawSeats[i].name) {
+                    seats[i] = {
+                        seatNo: rawSeats[i].seatNo || (i + 1),
+                        name: rawSeats[i].name,
+                        role: rawSeats[i].role || '',
+                        status: rawSeats[i].status || 'present'
+                    };
+                }
+            }
+            return seats;
+        }
+
+        function createDefaultSeats(count = 36, customList = null) {
+            const seats = Array(TOTAL_SEATS).fill(null);
+            for (let i = 0; i < TOTAL_SEATS; i++) {
+                if (customList && i < customList.length) {
+                    const item = customList[i];
+                    if (item && item.name) {
+                        seats[i] = {
+                            seatNo: item.seatNo || (i + 1),
+                            name: item.name,
+                            role: item.role || '',
+                            status: 'present'
+                        };
+                    }
+                } else if (!customList && i < count) {
+                    seats[i] = {
+                        seatNo: i + 1,
+                        name: SAMPLE_NAMES[i] || `學生${String(i + 1).padStart(2, '0')}`,
+                        role: i === 0 ? '班長' : (i === 1 ? '副班長' : ''),
+                        status: 'present'
+                    };
+                }
+            }
+            return seats;
+        }
+
+        
+        function indexToCoord(idx) {
+            const col = Math.floor(idx / GRID_ROWS) + 1;
+            const row = (idx % GRID_ROWS) + 1;
+            return { col, row, label: `${col}-${row}` };
+        }
+        function coordToIndex(col, row) {
+            return (col - 1) * GRID_ROWS + (row - 1);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colorClasses = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${colorClasses[type] || colorClasses.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function setCloudStatus(state, text) {
+            const badge = document.getElementById('cloudStatusBadge');
+            const dot = document.getElementById('cloudStatusDot');
+            const label = document.getElementById('cloudStatusText');
+            if (!badge || !dot || !label) return;
+
+            label.textContent = text;
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ';
+            dot.className = 'w-2 h-2 rounded-full ';
+
+            if (state === 'ok') {
+                badge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                dot.className += 'bg-emerald-500';
+            } else if (state === 'syncing') {
+                badge.className += 'bg-amber-50 text-amber-700 border-amber-200';
+                dot.className += 'bg-amber-500 animate-pulse';
+            } else if (state === 'error') {
+                badge.className += 'bg-rose-50 text-rose-700 border-rose-200';
+                dot.className += 'bg-rose-500';
+            } else {
+                badge.className += 'bg-slate-100 text-slate-600 border-slate-200';
+                dot.className += 'bg-slate-400';
+            }
+        }
+
+        function persistLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CLASSES, JSON.stringify(appState.classes));
+                localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(submissionsCache));
+            } catch (e) {
+                console.warn('LocalStorage write failed:', e);
+            }
+        }
+
+        function loadLocalCache() {
+            try {
+                const rawClasses = localStorage.getItem(STORAGE_KEY_CLASSES);
+                const rawSubs = localStorage.getItem(STORAGE_KEY_SUBMISSIONS);
+                if (rawClasses) {
+                    const parsedClasses = JSON.parse(rawClasses);
+                    Object.keys(parsedClasses).forEach(k => {
+                        parsedClasses[k].seats = normalizeSeatsArray(parsedClasses[k].seats);
+                    });
+                    appState.classes = parsedClasses;
+                }
+                if (rawSubs) submissionsCache = JSON.parse(rawSubs);
+            } catch (e) {
+                console.warn('LocalStorage read failed:', e);
+            }
+            if (!appState.classes || Object.keys(appState.classes).length === 0) {
+                appState.classes = {
+                    '高一忠': { seats: createDefaultSeats(36) }
+                };
+            }
+            if (!appState.classes[appState.currentClass]) {
+                appState.currentClass = Object.keys(appState.classes)[0];
+            }
+        }
+
+        function callGas(fnName, ...args) {
+            return new Promise((resolve, reject) => {
+                if (!isGasEnv) {
+                    reject(new Error('Not in GAS environment'));
+                    return;
+                }
+                window.google.script.run
+                    .withSuccessHandler((res) => resolve(res))
+                    .withFailureHandler((err) => reject(err))
+                    [fnName](...args);
+            });
+        }
+
+        async function callGasHttp(action, bodyObj = {}) {
+            if (!appState.backendApiUrl) return null;
+            const cleanUrl = appState.backendApiUrl.trim();
+            if (!cleanUrl.includes('/exec')) {
+                throw new Error('網址格式錯誤：必須使用結尾為 /exec 的「網頁應用程式網址」，不可使用 /edit 或 /dev');
+            }
+            const response = await fetch(cleanUrl, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action, ...bodyObj })
+            });
+            const rawText = await response.text();
+            let data = null;
+            try {
+                data = JSON.parse(rawText);
+            } catch (parseErr) {
+                throw new Error('GAS 回傳非 JSON（請確認部署時「誰可以存取」已設為「所有人」）');
+            }
+            if (data && data.ok === false) {
+                throw new Error(data.error || '遠端試算表執行失敗');
+            }
+            return data;
+        }
+
+        const GasDB = {
+            async init() {
+                loadLocalCache();
+                if (!isGasEnv && !appState.backendApiUrl) {
+                    setCloudStatus('local', '獨立本機模式 (尚未綁定 7×6 試算表)');
+                    return;
+                }
+                setCloudStatus('syncing', '正在同步 7×6 獨立試算表...');
+                try {
+                    const res = isGasEnv
+                        ? await callGas('getInitialData')
+                        : await callGasHttp('getInitialData');
+
+                    if (res && res.ok) {
+                        appState.connectedSpreadsheetUrl = res.spreadsheetUrl || '';
+                        appState.connectedSpreadsheetName = res.spreadsheetName || '';
+
+                        if (res.classes && Object.keys(res.classes).length > 0) {
+                            const normalized = {};
+                            Object.keys(res.classes).forEach(k => {
+                                normalized[k] = { seats: normalizeSeatsArray(res.classes[k].seats) };
+                            });
+                            appState.classes = normalized;
+                            if (!appState.classes[appState.currentClass]) {
+                                appState.currentClass = Object.keys(appState.classes)[0];
+                            }
+                        } else {
+                            await this.saveSeats(appState.currentClass, appState.classes[appState.currentClass].seats);
+                        }
+                        if (Array.isArray(res.submissions)) {
+                            submissionsCache = res.submissions;
+                        }
+                        persistLocalCache();
+                    }
+                    setCloudStatus('ok', isGasEnv ? '7×6 Google 試算表已同步' : '7×6 遠端試算表已同步');
+                } catch (err) {
+                    console.error('GasDB init error:', err);
+                    const errMsg = err.message || '請檢查部署權限';
+                    const diagEl = document.getElementById('backendDiagnosticMsg');
+                    if (diagEl) {
+                        diagEl.textContent = '❌ 連線失敗原因：' + errMsg;
+                        diagEl.className = 'text-xs mt-1.5 text-rose-600 font-semibold';
+                    }
+                    setCloudStatus('error', 'GAS 連線失敗：' + errMsg);
+                }
+            },
+
+            async saveSeats(className, seats) {
+                persistLocalCache();
+                if (!isGasEnv && !appState.backendApiUrl) return;
+                setCloudStatus('syncing', '儲存 7×6 座位設定中...');
+                try {
+                    if (isGasEnv) {
+                        await callGas('saveClassSeats', className, seats);
+                    } else {
+                        await callGasHttp('saveClassSeats', { className, seats });
+                    }
+                    setCloudStatus('ok', isGasEnv ? '7×6 Google 試算表已同步' : '7×6 遠端試算表已同步');
+                } catch (err) {
+                    console.error('saveClassSeats error:', err);
+                    setCloudStatus('error', '座位同步失敗');
+                }
+            },
+
+            async deleteClass(className, deleteRecords) {
+                persistLocalCache();
+                if (!isGasEnv && !appState.backendApiUrl) return;
+                setCloudStatus('syncing', '正在從後端刪除班級資料...');
+                try {
+                    if (isGasEnv) {
+                        await callGas('deleteClassData', className, deleteRecords);
+                    } else {
+                        await callGasHttp('deleteClassData', { className, deleteRecords });
+                    }
+                    setCloudStatus('ok', isGasEnv ? '7×6 Google 試算表已同步' : '7×6 遠端試算表已同步');
+                } catch (err) {
+                    console.error('deleteClassData error:', err);
+                    setCloudStatus('error', '後端刪除班級失敗');
+                    throw err;
+                }
+            },
+
+            async saveAttendance(payload) {
+                persistLocalCache();
+                if (!isGasEnv && !appState.backendApiUrl) return { ok: true, localOnly: true };
+                setCloudStatus('syncing', '傳送點名紀錄至 7×6 試算表...');
+                try {
+                    const res = isGasEnv
+                        ? await callGas('saveAttendanceRecord', payload)
+                        : await callGasHttp('saveAttendanceRecord', { payload });
+                    setCloudStatus('ok', isGasEnv ? '7×6 Google 試算表已同步' : '7×6 遠端試算表已同步');
+                    return res;
+                } catch (err) {
+                    console.error('saveAttendanceRecord error:', err);
+                    setCloudStatus('error', '寫入試算表失敗');
+                    throw err;
+                }
+            },
+
+            async deleteAttendance(recordId) {
+                persistLocalCache();
+                if (!isGasEnv && !appState.backendApiUrl) return;
+                setCloudStatus('syncing', '正在刪除紀錄...');
+                try {
+                    if (isGasEnv) {
+                        await callGas('deleteAttendanceRecord', recordId);
+                    } else {
+                        await callGasHttp('deleteAttendanceRecord', { recordId });
+                    }
+                    setCloudStatus('ok', isGasEnv ? '7×6 Google 試算表已同步' : '7×6 遠端試算表已同步');
+                } catch (err) {
+                    console.error('deleteAttendanceRecord error:', err);
+                    setCloudStatus('error', '刪除失敗');
+                }
+            },
+
+            async importAll(classesObj, submissionsArr) {
+                persistLocalCache();
+                if (!isGasEnv && !appState.backendApiUrl) return { ok: true, localOnly: true };
+                setCloudStatus('syncing', '正在同步匯入資料（保護既有紀錄不覆蓋）...');
+                try {
+                    const res = isGasEnv
+                        ? await callGas('importAllData', classesObj, submissionsArr)
+                        : await callGasHttp('importAllData', { classes: classesObj, submissions: submissionsArr });
+                    setCloudStatus('ok', isGasEnv ? '7×6 Google 試算表已同步' : '7×6 遠端試算表已同步');
+                    return res;
+                } catch (err) {
+                    console.error('importAllData error:', err);
+                    setCloudStatus('error', '匯入同步試算表失敗');
+                    throw err;
+                }
+            }
+        };
+
+        function getCurrentSeats() {
+            if (!appState.classes[appState.currentClass]) {
+                appState.classes[appState.currentClass] = { seats: createDefaultSeats(36) };
+            }
+            appState.classes[appState.currentClass].seats = normalizeSeatsArray(appState.classes[appState.currentClass].seats);
+            return appState.classes[appState.currentClass].seats;
+        }
+
+        function renderClassSelector() {
+            const select = document.getElementById('classSelect');
+            if (!select) return;
+            const names = Object.keys(appState.classes);
+            select.innerHTML = names.map(name => `<option value="${escapeHtml(name)}" ${name === appState.currentClass ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+        }
+
+        async function swapTwoSeats(idxA, idxB) {
+            if (idxA === null || idxB === null || idxA === idxB) return;
+            const seats = getCurrentSeats();
+            const temp = seats[idxA];
+            seats[idxA] = seats[idxB];
+            seats[idxB] = temp;
+            renderSeatingGrid();
+            await GasDB.saveSeats(appState.currentClass, seats);
+            const coordA = indexToCoord(idxA).label;
+            const coordB = indexToCoord(idxB).label;
+            showToast(`已互換座位 (${coordA} ⇄ ${coordB})，學生出缺席與幹部狀態已保留`, 'success');
+        }
+
+        // 渲染 7行 × 6列 教師視角座位表（由後方第 6 列往下排至講桌前第 1 列；左方第 7 行往右排至起點第 1 行）
+        function renderSeatingGrid() {
+            const gridContainer = document.getElementById('seatingGrid');
+            if (!gridContainer) return;
+            const seats = getCurrentSeats();
+            gridContainer.innerHTML = '';
+
+            for (let row = GRID_ROWS; row >= 1; row--) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'grid grid-cols-7 gap-2';
+
+                for (let col = GRID_COLS; col >= 1; col--) {
+                    const idx = coordToIndex(col, row);
+                    const student = seats[idx];
+                    const isFirstOrigin = (col === 1 && row === 1);
+                    const isSwapSelected = appState.swapMode && appState.swapFirstIndex === idx;
+
+                    const card = document.createElement('div');
+                    card.dataset.index = String(idx);
+                    card.draggable = true;
+
+                    if (student && student.name) {
+                        const statusKey = student.status || 'present';
+                        const meta = STATUS_META[statusKey] || STATUS_META.present;
+                        const roleText = (student.role || '').trim();
+                        const isLeader = roleText === '班長';
+
+                        let roleBadgeHtml = '';
+                        if (roleText) {
+                            roleBadgeHtml = isLeader
+                                ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-400 text-amber-950 shadow-xs shrink-0" title="班長">👑 ${escapeHtml(roleText)}</span>`
+                                : `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 shrink-0" title="${escapeHtml(roleText)}">★ ${escapeHtml(roleText)}</span>`;
+                        }
+
+                        card.className = `seat-card cursor-pointer rounded-xl border-2 p-2.5 min-h-[92px] flex flex-col justify-between relative ${meta.cardClass} ${isFirstOrigin ? 'ring-2 ring-indigo-400/60' : ''} ${isSwapSelected ? 'ring-4 ring-amber-400 border-amber-500 scale-[1.02]' : ''}`;
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between gap-1 text-[11px] font-semibold opacity-75">
+                                <span>${String(student.seatNo).padStart(2, '0')} 號</span>
+                                <span class="font-mono">${col}-${row}</span>
+                            </div>
+                            <div class="seat-student-name my-1 text-center font-bold text-sm sm:text-base tracking-tight truncate" title="${escapeHtml(student.name)}">
+                                ${escapeHtml(student.name)}
+                            </div>
+                            <div class="seat-badge-row flex items-center justify-between gap-1 pt-0.5">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${meta.badgeClass}">${meta.label}</span>
+                                ${roleBadgeHtml}
+                            </div>
+                        `;
+                    } else {
+                        card.className = `seat-card cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 text-slate-400 p-2.5 min-h-[92px] flex flex-col justify-between ${isFirstOrigin ? 'ring-2 ring-indigo-300' : ''} ${isSwapSelected ? 'ring-4 ring-amber-400 border-amber-500' : ''}`;
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between text-[11px] font-mono">
+                                <span>空位</span>
+                                <span>${col}-${row}</span>
+                            </div>
+                            <div class="text-center text-xs font-medium my-auto">（空座位）</div>
+                            <div class="h-4"></div>
+                        `;
+                    }
+
+                    card.addEventListener('click', () => handleSeatClick(idx));
+
+                    card.addEventListener('dragstart', (e) => {
+                        appState.dragSourceIndex = idx;
+                        card.classList.add('dragging');
+                        if (e.dataTransfer) {
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', String(idx));
+                        }
+                    });
+                    card.addEventListener('dragend', () => {
+                        card.classList.remove('dragging');
+                        document.querySelectorAll('.seat-card.drag-over').forEach(el => el.classList.remove('drag-over'));
+                    });
+                    card.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        if (appState.dragSourceIndex !== null && appState.dragSourceIndex !== idx) {
+                            card.classList.add('drag-over');
+                        }
+                    });
+                    card.addEventListener('dragleave', () => {
+                        card.classList.remove('drag-over');
+                    });
+                    card.addEventListener('drop', async (e) => {
+                        e.preventDefault();
+                        card.classList.remove('drag-over');
+                        const srcIdx = appState.dragSourceIndex;
+                        appState.dragSourceIndex = null;
+                        if (srcIdx !== null && srcIdx !== idx) {
+                            await swapTwoSeats(srcIdx, idx);
+                        }
+                    });
+
+                    card.addEventListener('touchstart', () => {
+                        appState.dragSourceIndex = idx;
+                    }, { passive: true });
+                    card.addEventListener('touchend', async (e) => {
+                        const srcIdx = appState.dragSourceIndex;
+                        appState.dragSourceIndex = null;
+                        if (srcIdx === null || !e.changedTouches || e.changedTouches.length === 0) return;
+                        const touch = e.changedTouches[0];
+                        const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+                        const targetCard = targetEl ? targetEl.closest('.seat-card') : null;
+                        if (targetCard && targetCard.dataset.index !== undefined) {
+                            const destIdx = Number(targetCard.dataset.index);
+                            if (!Number.isNaN(destIdx) && destIdx !== srcIdx) {
+                                await swapTwoSeats(srcIdx, destIdx);
+                            }
+                        }
+                    });
+
+                    rowDiv.appendChild(card);
+                }
+                gridContainer.appendChild(rowDiv);
+            }
+
+            updateSummaryCounts();
+            updatePrintHeader();
+        }
+
+        async function handleSeatClick(idx) {
+            const seats = getCurrentSeats();
+            if (appState.swapMode) {
+                if (appState.swapFirstIndex === null) {
+                    appState.swapFirstIndex = idx;
+                    renderSeatingGrid();
+                } else if (appState.swapFirstIndex === idx) {
+                    appState.swapFirstIndex = null;
+                    renderSeatingGrid();
+                } else {
+                    const first = appState.swapFirstIndex;
+                    appState.swapFirstIndex = null;
+                    await swapTwoSeats(first, idx);
+                }
+                return;
+            }
+
+            const student = seats[idx];
+            if (!student || !student.name) return;
+
+            const currentStatus = student.status || 'present';
+            const nextIndex = (STATUS_ORDER.indexOf(currentStatus) + 1) % STATUS_ORDER.length;
+            student.status = STATUS_ORDER[nextIndex];
+            renderSeatingGrid();
+        }
+
+        function updateSummaryCounts() {
+            const seats = getCurrentSeats();
+            let total = 0, present = 0, late = 0, leave = 0, absent = 0;
+
+            seats.forEach((s) => {
+                if (!s || !s.name) return;
+                total++;
+                const st = s.status || 'present';
+                if (st === 'late') late++;
+                else if (st === 'leave') leave++;
+                else if (st === 'absent') absent++;
+                else present++;
+            });
+
+            const effectiveAbsent = leave + absent;
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPresent').textContent = present;
+            document.getElementById('statLate').textContent = late;
+            document.getElementById('statLeave').textContent = leave;
+            document.getElementById('statAbsent').textContent = absent;
+            document.getElementById('statEffectiveAbsent').textContent = effectiveAbsent;
+            return { total, present, late, leave, absent, effectiveAbsent };
+        }
+
+        function updatePrintHeader() {
+            const dateVal = document.getElementById('classDateInput')?.value || '';
+            const periodVal = document.getElementById('periodSelect')?.value || '';
+            const sum = updateSummaryCounts();
+
+            const titleEl = document.getElementById('printTitle');
+            const subEl = document.getElementById('printSubtitle');
+            const sumEl = document.getElementById('printSummaryText');
+
+            if (titleEl) titleEl.textContent = `${appState.currentClass} 班級座位表 (7×6)`;
+            if (subEl) subEl.textContent = `上課日期：${dateVal} ｜ 節次：${periodVal}`;
+            if (sumEl) sumEl.textContent = `應到：${sum.total} ｜ 出席：${sum.present} ｜ 遲到：${sum.late} ｜ 請假：${sum.leave} ｜ 缺席(含請假)：${sum.effectiveAbsent}`;
+        }
+
+        async function submitAttendanceToBackend() {
+            const dateVal = document.getElementById('classDateInput').value;
+            const periodVal = document.getElementById('periodSelect').value;
+            if (!dateVal) {
+                showToast('請先選擇上課日期', 'error');
+                return;
+            }
+
+            const recordId = `${appState.currentClass}_${dateVal}_${periodVal}`;
+            const isDuplicate = submissionsCache.some(item => item.id === recordId);
+            if (isDuplicate) {
+                showToast(`「${appState.currentClass} ${dateVal} ${periodVal}」已有出缺席紀錄，每節課不可重複傳送！若需重送請先至「出缺席統計」刪除該節舊紀錄。`, 'error');
+                return;
+            }
+
+            const seats = getCurrentSeats();
+            const records = [];
+            seats.forEach((s, idx) => {
+                if (!s || !s.name) return;
+                const st = s.status || 'present';
+                const meta = STATUS_META[st] || STATUS_META.present;
+                records.push({
+                    seatNo: s.seatNo,
+                    name: s.name,
+                    role: s.role || '',
+                    position: indexToCoord(idx).label,
+                    status: st,
+                    statusLabel: meta.label,
+                    isEffectiveAbsent: meta.isEffectiveAbsent
+                });
+            });
+
+            if (records.length === 0) {
+                showToast('目前班級沒有學生名單，無法傳送', 'error');
+                return;
+            }
+
+            const summary = updateSummaryCounts();
+            const payload = {
+                id: recordId,
+                className: appState.currentClass,
+                date: dateVal,
+                period: periodVal,
+                savedAt: new Date().toLocaleString('zh-TW'),
+                summary,
+                records
+            };
+
+            const btn = document.getElementById('btnSubmitAttendance');
+            btn.disabled = true;
+            try {
+                const res = await GasDB.saveAttendance(payload);
+                if (res && res.duplicate) {
+                    showToast(res.error || '該節次出缺席紀錄已存在，不可重複傳送！', 'error');
+                    return;
+                }
+
+                submissionsCache.unshift(payload);
+                persistLocalCache();
+                showToast(`已成功傳送「${appState.currentClass} ${dateVal} ${periodVal}」至 7×6 資料庫！`, 'success');
+            } catch (err) {
+                showToast(`傳送至後端時發生錯誤：${err.message || err}`, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderRoleModalList() {
+            const container = document.getElementById('roleStudentList');
+            if (!container) return;
+            const seats = getCurrentSeats();
+            const students = [];
+            seats.forEach((s, idx) => {
+                if (s && s.name) students.push({ ...s, seatIdx: idx });
+            });
+            students.sort((a, b) => a.seatNo - b.seatNo);
+
+            if (students.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 col-span-2 text-center py-6">目前班級尚無學生，請先新增名單。</p>';
+                return;
+            }
+
+            const ROLE_OPTIONS = ['', '班長', '副班長', '風紀股長', '學藝股長', '總務股長', '衛生股長', '體育股長', '康樂股長', '資訊股長'];
+
+            container.innerHTML = students.map(st => {
+                const isMonitor = st.role === '班長';
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isMonitor ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'}">
+                        <div class="min-w-0">
+                            <div class="text-xs text-slate-500 font-semibold">${String(st.seatNo).padStart(2, '0')} 號</div>
+                            <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(st.name)} ${isMonitor ? '👑' : ''}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-make-monitor="${st.seatIdx}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${isMonitor ? 'bg-amber-400 text-amber-950' : 'bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-900'} transition">
+                                ${isMonitor ? '👑 現任班長' : '設為班長'}
+                            </button>
+                            <select data-role-select="${st.seatIdx}" class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-semibold bg-white outline-none">
+                                ${ROLE_OPTIONS.map(opt => `<option value="${opt}" ${st.role === opt ? 'selected' : ''}>${opt || '無幹部'}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-make-monitor]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const targetIdx = Number(btn.dataset.makeMonitor);
+                    const currentSeats = getCurrentSeats();
+                    currentSeats.forEach((item, i) => {
+                        if (!item) return;
+                        if (i === targetIdx) item.role = '班長';
+                        else if (item.role === '班長') item.role = '';
+                    });
+                    renderRoleModalList();
+                    renderSeatingGrid();
+                    await GasDB.saveSeats(appState.currentClass, currentSeats);
+                    showToast(`已將「${currentSeats[targetIdx].name}」設為班長`, 'success');
+                });
+            });
+
+            container.querySelectorAll('[data-role-select]').forEach(sel => {
+                sel.addEventListener('change', async () => {
+                    const targetIdx = Number(sel.dataset.roleSelect);
+                    const newRole = sel.value;
+                    const currentSeats = getCurrentSeats();
+                    if (newRole === '班長') {
+                        currentSeats.forEach((item, i) => {
+                            if (item && i !== targetIdx && item.role === '班長') item.role = '';
+                        });
+                    }
+                    if (currentSeats[targetIdx]) {
+                        currentSeats[targetIdx].role = newRole;
+                    }
+                    renderRoleModalList();
+                    renderSeatingGrid();
+                    await GasDB.saveSeats(appState.currentClass, currentSeats);
+                });
+            });
+        }
+
+        function buildAggregatedStats(targetClass) {
+            const classSubmissions = submissionsCache.filter(s => s.className === targetClass);
+            const studentMap = new Map();
+
+            const currentSeats = appState.classes[targetClass]?.seats || [];
+            currentSeats.forEach(s => {
+                if (!s || !s.name) return;
+                const key = `${s.seatNo}_${s.name}`;
+                studentMap.set(key, {
+                    seatNo: s.seatNo,
+                    name: s.name,
+                    sessions: 0,
+                    present: 0,
+                    late: 0,
+                    leave: 0,
+                    absent: 0,
+                    effectiveAbsent: 0
+                });
+            });
+
+            classSubmissions.forEach(sub => {
+                (sub.records || []).forEach(rec => {
+                    const key = `${rec.seatNo}_${rec.name}`;
+                    if (!studentMap.has(key)) {
+                        studentMap.set(key, {
+                            seatNo: rec.seatNo,
+                            name: rec.name,
+                            sessions: 0,
+                            present: 0,
+                            late: 0,
+                            leave: 0,
+                            absent: 0,
+                            effectiveAbsent: 0
+                        });
+                    }
+                    const row = studentMap.get(key);
+                    row.sessions++;
+                    if (rec.status === 'late') row.late++;
+                    else if (rec.status === 'leave') row.leave++;
+                    else if (rec.status === 'absent') row.absent++;
+                    else row.present++;
+
+                    if (rec.isEffectiveAbsent || rec.status === 'leave' || rec.status === 'absent') {
+                        row.effectiveAbsent++;
+                    }
+                });
+            });
+
+            const rows = Array.from(studentMap.values()).sort((a, b) => a.seatNo - b.seatNo);
+            return { rows, classSubmissions };
+        }
+
+        function renderStatsModal(selectedClass = null, preselectSessionId = null) {
+            const classFilter = document.getElementById('statsClassFilter');
+            const allClassNames = Array.from(new Set([
+                ...Object.keys(appState.classes),
+                ...submissionsCache.map(s => s.className).filter(Boolean)
+            ]));
+            const activeClass = selectedClass || classFilter.value || appState.currentClass || allClassNames[0];
+
+            classFilter.innerHTML = allClassNames.map(c => `<option value="${escapeHtml(c)}" ${c === activeClass ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+
+            const { rows, classSubmissions } = buildAggregatedStats(activeClass);
+            const totalEffective = rows.reduce((acc, r) => acc + r.effectiveAbsent, 0);
+            document.getElementById('statsOverviewText').textContent = `${activeClass} ｜ 已傳送 ${classSubmissions.length} 節 ｜ 累計總缺席(含請假)：${totalEffective} 人次`;
+
+            const tbody = document.getElementById('cumulativeStatsBody');
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">尚無學生或點名資料</td></tr>';
+            } else {
+                tbody.innerHTML = rows.map(r => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-semibold">${String(r.seatNo).padStart(2, '0')}</td>
+                        <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+                        <td class="py-2 px-3 text-center">${r.sessions}</td>
+                        <td class="py-2 px-3 text-center text-emerald-700 font-semibold">${r.present}</td>
+                        <td class="py-2 px-3 text-center text-amber-700 font-semibold">${r.late}</td>
+                        <td class="py-2 px-3 text-center text-sky-700 font-semibold">${r.leave}</td>
+                        <td class="py-2 px-3 text-center text-rose-700 font-semibold">${r.absent}</td>
+                        <td class="py-2 px-3 text-center font-bold bg-rose-50/70 text-rose-800">${r.effectiveAbsent}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const sortedSubs = [...classSubmissions].sort((a, b) => `${b.date}_${b.period}`.localeCompare(`${a.date}_${a.period}`));
+            const historyList = document.getElementById('submissionHistoryList');
+            if (sortedSubs.length === 0) {
+                historyList.innerHTML = '<div class="text-xs text-slate-400 p-4 rounded-xl border border-dashed border-slate-200 text-center">此班級尚未傳送過出缺席紀錄</div>';
+            } else {
+                historyList.innerHTML = sortedSubs.map(sub => {
+                    const s = sub.summary || {};
+                    return `
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                            <div>
+                                <span class="font-bold text-slate-900">${escapeHtml(sub.date)} ｜ ${escapeHtml(sub.period)}</span>
+                                <span class="ml-2 text-slate-500">出席 ${s.present || 0} / 遲到 ${s.late || 0} / 請假 ${s.leave || 0} / 缺席 ${s.absent || 0}（總缺席 ${s.effectiveAbsent || 0}）</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" data-view-session="${escapeHtml(sub.id)}" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">查看明細</button>
+                                <button type="button" data-del-session="${escapeHtml(sub.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100">刪除</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                historyList.querySelectorAll('[data-view-session]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        switchStatsTab('session');
+                        renderSessionDetail(activeClass, btn.dataset.viewSession);
+                    });
+                });
+
+                historyList.querySelectorAll('[data-del-session]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const targetId = btn.dataset.delSession;
+                        submissionsCache = submissionsCache.filter(item => item.id !== targetId);
+                        await GasDB.deleteAttendance(targetId);
+                        renderStatsModal(activeClass);
+                        showToast('已刪除該節次出缺席紀錄', 'info');
+                    });
+                });
+            }
+
+            renderSessionDetail(activeClass, preselectSessionId);
+        }
+
+        function renderSessionDetail(activeClass, targetSessionId = null) {
+            const sessionSelect = document.getElementById('sessionRecordSelect');
+            const detailBody = document.getElementById('sessionDetailBody');
+            const detailSummary = document.getElementById('sessionDetailSummary');
+
+            const classSubmissions = submissionsCache
+                .filter(s => s.className === activeClass)
+                .sort((a, b) => `${b.date}_${b.period}`.localeCompare(`${a.date}_${a.period}`));
+
+            if (classSubmissions.length === 0) {
+                sessionSelect.innerHTML = '<option value="">（此班級尚無任何節次紀錄）</option>';
+                detailSummary.textContent = '';
+                detailBody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">請先在主畫面點名並按「傳送出缺席紀錄至後端」</td></tr>';
+                return;
+            }
+
+            const selectedId = (targetSessionId && classSubmissions.some(s => s.id === targetSessionId))
+                ? targetSessionId
+                : (classSubmissions.some(s => s.id === sessionSelect.value) ? sessionSelect.value : classSubmissions[0].id);
+
+            sessionSelect.innerHTML = classSubmissions.map(sub => `<option value="${escapeHtml(sub.id)}" ${sub.id === selectedId ? 'selected' : ''}>${escapeHtml(sub.date)} ｜ ${escapeHtml(sub.period)}</option>`).join('');
+
+            const chosen = classSubmissions.find(s => s.id === selectedId) || classSubmissions[0];
+            const sum = chosen.summary || {};
+            detailSummary.textContent = `應到 ${sum.total || 0} ｜ 出席 ${sum.present || 0} ｜ 遲到 ${sum.late || 0} ｜ 請假 ${sum.leave || 0} ｜ 缺席 ${sum.absent || 0}`;
+
+            const sortedRecords = [...(chosen.records || [])].sort((a, b) => a.seatNo - b.seatNo);
+            detailBody.innerHTML = sortedRecords.map(rec => {
+                const isEff = rec.isEffectiveAbsent || rec.status === 'leave' || rec.status === 'absent';
+                const badgeClass = STATUS_META[rec.status]?.badgeClass || 'bg-slate-100 text-slate-700';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 font-semibold">${String(rec.seatNo).padStart(2, '0')}</td>
+                        <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(rec.name)}</td>
+                        <td class="py-2 px-3 text-xs font-semibold text-amber-800">${escapeHtml(rec.role || '-')}</td>
+                        <td class="py-2 px-3 font-mono text-xs text-slate-500">${escapeHtml(rec.position || '-')}</td>
+                        <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${badgeClass}">${escapeHtml(rec.statusLabel || rec.status)}</span></td>
+                        <td class="py-2 px-3 text-center font-bold ${isEff ? 'text-rose-600' : 'text-slate-400'}">${isEff ? '是（計入缺席）' : '否'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function switchStatsTab(tabName) {
+            currentStatsTab = tabName;
+            const tabCum = document.getElementById('tabCumulativeStats');
+            const tabSes = document.getElementById('tabSessionStats');
+            const panelCum = document.getElementById('cumulativeStatsPanel');
+            const panelSes = document.getElementById('sessionStatsPanel');
+
+            if (tabName === 'session') {
+                tabSes.className = 'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 border-t border-x border-slate-200 -mb-px';
+                tabCum.className = 'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900';
+                panelSes.classList.remove('hidden');
+                panelCum.classList.add('hidden');
+            } else {
+                tabCum.className = 'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 border-t border-x border-slate-200 -mb-px';
+                tabSes.className = 'px-4 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900';
+                panelCum.classList.remove('hidden');
+                panelSes.classList.add('hidden');
+            }
+        }
+
+        function exportStatsCsv() {
+            const activeClass = document.getElementById('statsClassFilter').value || appState.currentClass;
+            let csvLines = [];
+            let fileName = '';
+
+            if (currentStatsTab === 'session') {
+                const selectedId = document.getElementById('sessionRecordSelect').value;
+                const chosen = submissionsCache.find(s => s.id === selectedId);
+                if (!chosen) {
+                    showToast('目前沒有可匯出的單節紀錄', 'error');
+                    return;
+                }
+                csvLines.push(['班級', '上課日期', '節次', '座號', '姓名', '幹部', '座位座標', '出席狀態', '是否計入缺席'].join(','));
+                [...(chosen.records || [])].sort((a, b) => a.seatNo - b.seatNo).forEach(r => {
+                    const isEff = (r.isEffectiveAbsent || r.status === 'leave' || r.status === 'absent') ? '是' : '否';
+                    csvLines.push([chosen.className, chosen.date, chosen.period, r.seatNo, r.name, r.role || '', r.position || '', r.statusLabel || r.status, isEff].join(','));
+                });
+                fileName = `${chosen.className}_${chosen.date}_${chosen.period}_出缺席明細_7x6.csv`;
+            } else {
+                const { rows } = buildAggregatedStats(activeClass);
+                csvLines.push(['班級', '座號', '姓名', '點名節數', '出席', '遲到', '請假', '缺席', '總缺席(含請假)'].join(','));
+                rows.forEach(r => {
+                    csvLines.push([activeClass, r.seatNo, r.name, r.sessions, r.present, r.late, r.leave, r.absent, r.effectiveAbsent].join(','));
+                });
+                fileName = `${activeClass}_出缺席累計統計_7x6.csv`;
+            }
+
+            const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`已匯出報表：${fileName}`, 'success');
+        }
+
+        function exportStandaloneHtmlFile() {
+            const docClone = document.documentElement.cloneNode(true);
+            const gridClone = docClone.querySelector('#seatingGrid');
+            if (gridClone) gridClone.innerHTML = '';
+            const toastClone = docClone.querySelector('#toastContainer');
+            if (toastClone) toastClone.innerHTML = '';
+
+            let htmlSource = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            if (appState.backendApiUrl) {
+                const safeUrl = JSON.stringify(appState.backendApiUrl);
+                htmlSource = htmlSource.replace(
+                    "localStorage.getItem(STORAGE_KEY_BACKEND_URL) || ''",
+                    `localStorage.getItem(STORAGE_KEY_BACKEND_URL) || ${safeUrl}`
+                );
+            }
+
+            const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '班級座位表與出缺席系統_7x6獨立版.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已下載獨立網頁「班級座位表與出缺席系統_7x6獨立版.html」', 'success');
+        }
+
+        function downloadJsonFile(obj, filename) {
+            const jsonStr = JSON.stringify(obj, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const dateInput = document.getElementById('classDateInput');
+            if (dateInput && !dateInput.value) {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+
+            await GasDB.init();
+            renderClassSelector();
+            renderSeatingGrid();
+
+            document.getElementById('classSelect').addEventListener('change', (e) => {
+                appState.currentClass = e.target.value;
+                appState.swapFirstIndex = null;
+                renderSeatingGrid();
+            });
+
+            document.getElementById('classDateInput').addEventListener('change', updatePrintHeader);
+            document.getElementById('periodSelect').addEventListener('change', updatePrintHeader);
+
+            
+            document.getElementById('btnOpenAddClass').addEventListener('click', () => {
+                document.getElementById('newClassNameInput').value = '';
+                openModal('addClassModal');
+            });
+            document.getElementById('btnConfirmAddClass').addEventListener('click', async () => {
+                const name = document.getElementById('newClassNameInput').value.trim();
+                const count = Math.min(TOTAL_SEATS, Math.max(0, Number(document.getElementById('newClassCountInput').value) || 0));
+                if (!name) {
+                    showToast('請輸入班級名稱', 'error');
+                    return;
+                }
+                if (appState.classes[name]) {
+                    showToast('該班級名稱已存在', 'error');
+                    return;
+                }
+                const newSeats = createDefaultSeats(count);
+                appState.classes[name] = { seats: newSeats };
+                appState.currentClass = name;
+                renderClassSelector();
+                renderSeatingGrid();
+                closeModal('addClassModal');
+                await GasDB.saveSeats(name, newSeats);
+                showToast(`已新增班級「${name}」(7×6 座位表)`, 'success');
+            });
+
+            
+            document.getElementById('btnOpenDeleteClass').addEventListener('click', () => {
+                const targetName = appState.currentClass;
+                if (!targetName) return;
+                document.getElementById('deleteTargetClassName').textContent = targetName;
+                document.getElementById('chkAlsoDeleteClassRecords').checked = true;
+                openModal('deleteClassModal');
+            });
+            document.getElementById('btnConfirmDeleteClass').addEventListener('click', async () => {
+                const targetName = appState.currentClass;
+                const deleteRecords = document.getElementById('chkAlsoDeleteClassRecords').checked;
+                if (!targetName) return;
+
+                delete appState.classes[targetName];
+                if (deleteRecords) {
+                    submissionsCache = submissionsCache.filter(s => s.className !== targetName);
+                }
+
+                
+                const remainingNames = Object.keys(appState.classes);
+                if (remainingNames.length === 0) {
+                    appState.classes['預設班級'] = { seats: createDefaultSeats(0) };
+                    appState.currentClass = '預設班級';
+                } else {
+                    appState.currentClass = remainingNames[0];
+                }
+
+                renderClassSelector();
+                renderSeatingGrid();
+                closeModal('deleteClassModal');
+
+                try {
+                    await GasDB.deleteClass(targetName, deleteRecords);
+                    if (Object.keys(appState.classes).length === 1 && appState.currentClass === '預設班級') {
+                        await GasDB.saveSeats('預設班級', appState.classes['預設班級'].seats);
+                    }
+                    showToast(`已刪除班級「${targetName}」${deleteRecords ? '及其所有出缺席紀錄' : '（保留出缺席紀錄）'}`, 'success');
+                } catch (err) {
+                    showToast(`本機已刪除班級「${targetName}」，但後端同步失敗：${err.message || err}`, 'error');
+                }
+            });
+
+            
+            document.getElementById('btnOpenRoster').addEventListener('click', () => {
+                const seats = getCurrentSeats();
+                const existing = [];
+                seats.forEach(s => { if (s && s.name) existing.push(s); });
+                existing.sort((a, b) => a.seatNo - b.seatNo);
+                document.getElementById('rosterTextarea').value = existing
+                    .map(s => `${s.seatNo} ${s.name}${s.role ? ' ' + s.role : ''}`)
+                    .join('\n');
+                openModal('rosterModal');
+            });
+            document.getElementById('btnSaveRoster').addEventListener('click', async () => {
+                const rawLines = document.getElementById('rosterTextarea').value
+                    .split('\n')
+                    .map(line => line.trim())
+                    .filter(Boolean);
+
+                const parsedList = [];
+                rawLines.slice(0, TOTAL_SEATS).forEach((line, idx) => {
+                    const parts = line.split(/[\s,，\t]+/).filter(Boolean);
+                    let seatNo = idx + 1;
+                    let name = '';
+                    let role = '';
+
+                    if (/^\d+$/.test(parts[0]) && parts.length >= 2) {
+                        seatNo = Number(parts[0]);
+                        name = parts[1];
+                        role = parts.slice(2).join(' ');
+                    } else {
+                        name = parts[0];
+                        role = parts.slice(1).join(' ');
+                    }
+                    if (name) parsedList.push({ seatNo, name, role });
+                });
+
+                const newSeats = createDefaultSeats(parsedList.length, parsedList);
+                appState.classes[appState.currentClass].seats = newSeats;
+                renderSeatingGrid();
+                closeModal('rosterModal');
+                await GasDB.saveSeats(appState.currentClass, newSeats);
+                showToast(`已更新「${appState.currentClass}」名單並重新排座（共 ${parsedList.length} 人）`, 'success');
+            });
+
+            
+            document.getElementById('btnOpenRoleModal').addEventListener('click', () => {
+                renderRoleModalList();
+                openModal('roleModal');
+            });
+
+            
+            const toggleSwap = (forceState = null) => {
+                appState.swapMode = forceState !== null ? forceState : !appState.swapMode;
+                appState.swapFirstIndex = null;
+                const banner = document.getElementById('swapModeBanner');
+                const btn = document.getElementById('btnToggleSwapMode');
+                if (appState.swapMode) {
+                    banner.classList.remove('hidden');
+                    btn.classList.add('bg-amber-200', 'text-amber-900', 'border-amber-400');
+                } else {
+                    banner.classList.add('hidden');
+                    btn.classList.remove('bg-amber-200', 'text-amber-900', 'border-amber-400');
+                }
+                renderSeatingGrid();
+            };
+            document.getElementById('btnToggleSwapMode').addEventListener('click', () => toggleSwap());
+            document.getElementById('btnExitSwapMode').addEventListener('click', () => toggleSwap(false));
+
+            
+            document.getElementById('btnResetAttendance').addEventListener('click', () => {
+                const seats = getCurrentSeats();
+                seats.forEach(s => { if (s && s.name) s.status = 'present'; });
+                renderSeatingGrid();
+                showToast('已重置目前前端座位表出缺席狀態為「出席」（後端歷史紀錄不受影響）', 'info');
+            });
+            document.getElementById('btnSubmitAttendance').addEventListener('click', submitAttendanceToBackend);
+
+            
+            document.getElementById('btnOpenStats').addEventListener('click', () => {
+                switchStatsTab('cumulative');
+                renderStatsModal(appState.currentClass);
+                openModal('statsModal');
+            });
+
+            
+            const btnFullscreen = document.getElementById('btnToggleFullscreen');
+            const updateFullscreenUI = (isFull) => {
+                const enterIcon = document.getElementById('iconFullscreenEnter');
+                const exitIcon = document.getElementById('iconFullscreenExit');
+                const label = document.getElementById('btnFullscreenText');
+                const mainEl = document.querySelector('main');
+                if (isFull) {
+                    enterIcon.classList.add('hidden');
+                    exitIcon.classList.remove('hidden');
+                    label.textContent = '退出全螢幕';
+                    btnFullscreen.classList.remove('bg-sky-50', 'text-sky-700', 'border-sky-200');
+                    btnFullscreen.classList.add('bg-sky-600', 'text-white', 'border-sky-600');
+                    if (mainEl) mainEl.classList.remove('max-w-7xl');
+                } else {
+                    enterIcon.classList.remove('hidden');
+                    exitIcon.classList.add('hidden');
+                    label.textContent = '全螢幕';
+                    btnFullscreen.classList.add('bg-sky-50', 'text-sky-700', 'border-sky-200');
+                    btnFullscreen.classList.remove('bg-sky-600', 'text-white', 'border-sky-600');
+                    if (mainEl) mainEl.classList.add('max-w-7xl');
+                }
+            };
+
+            let isPseudoFullscreen = false;
+            btnFullscreen.addEventListener('click', async () => {
+                const docEl = document.documentElement;
+                const isNativeFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+                if (!isNativeFull && !isPseudoFullscreen) {
+                    try {
+                        if (docEl.requestFullscreen) {
+                            await docEl.requestFullscreen();
+                        } else if (docEl.webkitRequestFullscreen) {
+                            await docEl.webkitRequestFullscreen();
+                        } else {
+                            throw new Error('Fallback to pseudo fullscreen');
+                        }
+                        updateFullscreenUI(true);
+                    } catch (err) {
+                        
+                        isPseudoFullscreen = true;
+                        updateFullscreenUI(true);
+                        showToast('已切換為滿版全寬檢視模式（按 ESC 或再次點擊可還原）', 'info');
+                    }
+                } else {
+                    if (isNativeFull) {
+                        try {
+                            if (document.exitFullscreen) await document.exitFullscreen();
+                            else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                        } catch (e) {}
+                    }
+                    isPseudoFullscreen = false;
+                    updateFullscreenUI(false);
+                }
+            });
+
+            document.addEventListener('fullscreenchange', () => {
+                const isNativeFull = Boolean(document.fullscreenElement);
+                if (!isNativeFull) isPseudoFullscreen = false;
+                updateFullscreenUI(isNativeFull);
+            });
+            document.addEventListener('webkitfullscreenchange', () => {
+                const isNativeFull = Boolean(document.webkitFullscreenElement);
+                if (!isNativeFull) isPseudoFullscreen = false;
+                updateFullscreenUI(isNativeFull);
+            });
+
+            document.getElementById('statsClassFilter').addEventListener('change', (e) => {
+                renderStatsModal(e.target.value);
+            });
+            document.getElementById('tabCumulativeStats').addEventListener('click', () => switchStatsTab('cumulative'));
+            document.getElementById('tabSessionStats').addEventListener('click', () => switchStatsTab('session'));
+            document.getElementById('sessionRecordSelect').addEventListener('change', (e) => {
+                const activeClass = document.getElementById('statsClassFilter').value || appState.currentClass;
+                renderSessionDetail(activeClass, e.target.value);
+            });
+            document.getElementById('btnExportStatsCsv').addEventListener('click', exportStatsCsv);
+
+            
+            document.getElementById('btnPrintPortrait').addEventListener('click', () => {
+                updatePrintHeader();
+                let isInIframe = false;
+                try {
+                    isInIframe = window.self !== window.top;
+                } catch (e) {
+                    isInIframe = true;
+                }
+
+                if (isInIframe) {
+                    const printSection = document.querySelector('.print-container');
+                    const styleTags = Array.from(document.querySelectorAll('style'))
+                        .map(s => s.outerHTML)
+                        .join('\n');
+
+                    const printWin = window.open('', '_blank', 'width=900,height=1100');
+                    if (printWin) {
+                        printWin.document.open();
+                        printWin.document.write(`<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>${escapeHtml(appState.currentClass)} 班級座位表 (7×6) - 直式列印</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    ${styleTags}
+    <style>
+        body { background: #ffffff !important; padding: 12px; }
+        .no-print { display: none !important; }
+        .print-only { display: block !important; }
+    </style>
+</head>
+<body>
+    ${printSection ? printSection.outerHTML : ''}
+    <script>
+        window.onload = function() {
+            setTimeout(function() {
+                window.focus();
+                window.print();
+            }, 600);
+        };
+    <\/script>
+</body>
+</html>`);
+                        printWin.document.close();
+                        return;
+                    } else {
+                        showToast('瀏覽器阻擋了列印視窗，請允許彈出視窗，或點擊「匯出網頁」後於瀏覽器列印', 'error');
+                    }
+                }
+                window.print();
+            });
+            document.getElementById('btnExportStandaloneHtml').addEventListener('click', exportStandaloneHtmlFile);
+
+            // 匯出入資料 Modal
+            document.getElementById('btnOpenBackupModal').addEventListener('click', () => {
+                const classNames = Object.keys(appState.classes);
+                const recCount = submissionsCache.length;
+                document.getElementById('backupSummaryBadge').textContent = `${classNames.length} 班 / ${recCount} 節紀錄`;
+
+                const singleSel = document.getElementById('exportSingleClassSelect');
+                singleSel.innerHTML = classNames.map(c => `<option value="${escapeHtml(c)}" ${c === appState.currentClass ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+
+                document.getElementById('importJsonFileInput').value = '';
+                openModal('backupModal');
+            });
+
+            document.getElementById('btnExportSingleClassJson').addEventListener('click', () => {
+                const targetClass = document.getElementById('exportSingleClassSelect').value || appState.currentClass;
+                const includeRecords = document.getElementById('chkIncludeClassRecords').checked;
+                const classData = appState.classes[targetClass];
+                if (!classData) {
+                    showToast('找不到指定的班級資料', 'error');
+                    return;
+                }
+                const classSubs = includeRecords
+                    ? submissionsCache.filter(s => s.className === targetClass)
+                    : [];
+
+                const exportObj = {
+                    app: '班級座位表與出缺席點名系統_7x6',
+                    gridLayout: '7x6',
+                    exportType: 'single_class',
+                    version: '1.0',
+                    exportedAt: new Date().toISOString(),
+                    currentClass: targetClass,
+                    classes: { [targetClass]: classData },
+                    submissions: classSubs
+                };
+                const dateTag = new Date().toISOString().slice(0, 10);
+                downloadJsonFile(exportObj, `${targetClass}_7x6班級座位與名單_${dateTag}.json`);
+                showToast(`已匯出「${targetClass}」班級資料（含 ${classSubs.length} 節紀錄）`, 'success');
+            });
+
+            document.getElementById('btnExportJsonData').addEventListener('click', () => {
+                const exportObj = {
+                    app: '班級座位表與出缺席點名系統_7x6',
+                    gridLayout: '7x6',
+                    exportType: 'full_backup',
+                    version: '1.0',
+                    exportedAt: new Date().toISOString(),
+                    currentClass: appState.currentClass,
+                    classes: appState.classes,
+                    submissions: submissionsCache
+                };
+                const dateTag = new Date().toISOString().slice(0, 10);
+                downloadJsonFile(exportObj, `全校7x6班級座位與出缺席總備份_${dateTag}.json`);
+                showToast('已匯出 7×6 全系統完整備份檔 (.json)', 'success');
+            });
+
+            document.getElementById('btnConfirmImportJson').addEventListener('click', () => {
+                const fileInput = document.getElementById('importJsonFileInput');
+                const file = fileInput?.files?.[0];
+                if (!file) {
+                    showToast('請先選擇要匯入的 .json 班級或備份檔案', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    try {
+                        const parsed = JSON.parse(String(ev.target?.result || '{}'));
+                        if (!parsed || typeof parsed.classes !== 'object') {
+                            showToast('檔案格式不符，請選擇本系統匯出的 .json 檔案', 'error');
+                            return;
+                        }
+
+                        const importedSubs = Array.isArray(parsed.submissions) ? parsed.submissions : [];
+                        const importedClassNames = Object.keys(parsed.classes);
+                        const normalizedImportedClasses = {};
+
+                        importedClassNames.forEach((cName) => {
+                            const normSeats = normalizeSeatsArray(parsed.classes[cName]?.seats);
+                            appState.classes[cName] = { seats: normSeats };
+                            normalizedImportedClasses[cName] = { seats: normSeats };
+                        });
+
+                        const existingIds = new Set(
+                            submissionsCache.map(s => s.id || `${s.className}_${s.date}_${s.period}`)
+                        );
+                        let addedSubCount = 0;
+                        let skippedSubCount = 0;
+
+                        importedSubs.forEach((s) => {
+                            if (!s || !s.className || !s.date || !s.period) return;
+                            const id = s.id || `${s.className}_${s.date}_${s.period}`;
+                            if (existingIds.has(id)) {
+                                skippedSubCount++;
+                            } else {
+                                submissionsCache.push({ ...s, id });
+                                existingIds.add(id);
+                                addedSubCount++;
+                            }
+                        });
+
+                        if (parsed.currentClass && appState.classes[parsed.currentClass]) {
+                            appState.currentClass = parsed.currentClass;
+                        } else if (importedClassNames.length > 0) {
+                            appState.currentClass = importedClassNames[0];
+                        }
+
+                        renderClassSelector();
+                        renderSeatingGrid();
+                        closeModal('backupModal');
+
+                        const btn = document.getElementById('btnConfirmImportJson');
+                        btn.disabled = true;
+                        const syncRes = await GasDB.importAll(normalizedImportedClasses, importedSubs);
+                        btn.disabled = false;
+
+                        const finalSkipped = (syncRes && typeof syncRes.skippedRecords === 'number') ? syncRes.skippedRecords : skippedSubCount;
+                        const finalAdded = (syncRes && typeof syncRes.importedRecords === 'number') ? syncRes.importedRecords : addedSubCount;
+
+                        showToast(
+                            `匯入完成！匯入 ${importedClassNames.length} 個班級，新增 ${finalAdded} 節紀錄（已保護保留 ${finalSkipped} 節既有紀錄未覆蓋）`,
+                            'success'
+                        );
+                    } catch (err) {
+                        console.error('Import JSON failed:', err);
+                        showToast('匯入失敗：檔案格式錯誤或後端同步異常', 'error');
+                    }
+                };
+                reader.readAsText(file, 'utf-8');
+            });
+
+            // 後端設定 Modal
+            document.getElementById('btnOpenBackend').addEventListener('click', () => {
+                document.getElementById('backendUrlInput').value = appState.backendApiUrl || '';
+                const diagEl = document.getElementById('backendDiagnosticMsg');
+                if (diagEl) {
+                    diagEl.textContent = isGasEnv
+                        ? '✅ 目前正直接執行於 7×6 獨立 Google Apps Script 雲端環境。'
+                        : '💡 本系統完全不連結原 8×5 資料庫，請貼上全新 7×6 GAS 專案的 /exec 部署網址。';
+                    diagEl.className = 'text-xs mt-1.5 text-slate-500';
+                }
+                const infoEl = document.getElementById('connectedSheetInfo');
+                if (appState.connectedSpreadsheetUrl) {
+                    infoEl.innerHTML = `<a href="${escapeHtml(appState.connectedSpreadsheetUrl)}" target="_blank" rel="noopener" class="underline font-bold">${escapeHtml(appState.connectedSpreadsheetName || '開啟目前連線的 7×6 獨立 Google 試算表')} ↗</a>`;
+                } else {
+                    infoEl.textContent = '尚未連線至 7×6 獨立試算表（目前為獨立本機快取模式，未連結原 8×5 資料庫）';
+                }
+                openModal('backendModal');
+            });
+            document.getElementById('btnSaveBackendSettings').addEventListener('click', async () => {
+                const url = document.getElementById('backendUrlInput').value.trim();
+                appState.backendApiUrl = url;
+                localStorage.setItem(STORAGE_KEY_BACKEND_URL, url);
+                await GasDB.init();
+                renderClassSelector();
+                renderSeatingGrid();
+                if (appState.connectedSpreadsheetUrl) {
+                    closeModal('backendModal');
+                    showToast('已成功連接全新 7×6 Google 試算表並完成同步！', 'success');
+                } else if (!url) {
+                    closeModal('backendModal');
+                    showToast('已切換為獨立本機儲存模式', 'info');
+                } else {
+                    showToast('連線未成功，請查看視窗中的紅色錯誤提示', 'error');
+                }
+            });
+
+            // 關閉 Modal 事件
+            document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    closeModal(btn.dataset.closeModal);
+                });
+            });
+
+            ['addClassModal', 'deleteClassModal', 'rosterModal', 'statsModal', 'backendModal', 'roleModal', 'backupModal'].forEach(modalId => {
+                const modalEl = document.getElementById(modalId);
+                if (modalEl) {
+                    modalEl.addEventListener('click', (e) => {
+                        if (e.target === modalEl) {
+                            closeModal(modalId);
+                        }
+                    });
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    ['addClassModal', 'deleteClassModal', 'rosterModal', 'statsModal', 'backendModal', 'roleModal', 'backupModal'].forEach(closeModal);
+                    if (isPseudoFullscreen) {
+                        isPseudoFullscreen = false;
+                        updateFullscreenUI(false);
+                    }
+                }
+            });
+        });
+    </script>
+
+</body></html>
